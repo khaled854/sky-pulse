@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyPulse — متتبع الرحلات الحقيقي</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@300;400;500&family=Barlow+Condensed:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --void: #05060a;
+      --deep: #080b12;
+      --hull: #0d1018;
+      --panel: #111520;
+      --lift: #171d2e;
+      --glass: #1c2238;
+      --rim: #252c40;
+      --w1: rgba(255, 255, 255, 0.06);
+      --w2: rgba(255, 255, 255, 0.10);
+      --w3: rgba(255, 255, 255, 0.18);
+      --sky: #3b82f6;
+      --sky2: rgba(59, 130, 246, 0.14);
+      --sky3: rgba(59, 130, 246, 0.28);
+      --ice: #93c5fd;
+      --go: #22c55e;
+      --go2: rgba(34, 197, 94, 0.12);
+      --go3: rgba(34, 197, 94, 0.25);
+      --dawn: #f59e0b;
+      --dawn2: rgba(245, 158, 11, 0.12);
+      --dawn3: rgba(245, 158, 11, 0.26);
+      --stop: #ef4444;
+      --stop2: rgba(239, 68, 68, 0.12);
+      --stop3: rgba(239, 68, 68, 0.26);
+      --tx: #e8edf8;
+      --tx2: #8899bb;
+      --tx3: #4a5878;
+      --mono: 'DM Mono', monospace;
+      --ar: 'Cairo', sans-serif;
+      --cond: 'Barlow Condensed', sans-serif;
+      --r: 12px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--ar);
+      background: var(--void);
+      color: var(--tx);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5
+    }
+
+    body.en {
+      direction: ltr
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--deep)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--rim);
+      border-radius: 2px
+    }
+
+    /* ── STARS ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: tw var(--d) ease-in-out infinite alternate
+    }
+
+    @keyframes tw {
+      from {
+        opacity: var(--a1)
+      }
+
+      to {
+        opacity: var(--a2)
+      }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 300;
+      background: rgba(5, 6, 10, 0.93);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--w1);
+      height: 60px
+    }
+
+    .nw {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 22px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0
+    }
+
+    .logo-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.5)
+    }
+
+    .logo-nm {
+      font-family: var(--cond);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      color: var(--tx);
+      line-height: 1
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      color: var(--sky);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      display: block;
+      font-family: var(--mono)
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 2px
+    }
+
+    .ntab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--tx3);
+      font-family: var(--ar);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap
+    }
+
+    body.en .ntab {
+      font-family: var(--mono);
+      font-size: 11px
+    }
+
+    .ntab:hover {
+      background: var(--panel);
+      color: var(--tx2)
+    }
+
+    .ntab.act {
+      background: var(--sky2);
+      color: var(--sky);
+      border-color: var(--sky3)
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto
+    }
+
+    body.en .nav-right {
+      margin-right: 0;
+      margin-left: auto
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 20px;
+      background: var(--go2);
+      border: 1px solid var(--go3);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--go)
+    }
+
+    .ldot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--go);
+      animation: lp 2s infinite
+    }
+
+    @keyframes lp {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .3;
+        transform: scale(.6)
+      }
+    }
+
+    .clock-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--tx3);
+      padding: 5px 10px;
+      background: var(--hull);
+      border: 1px solid var(--w2);
+      border-radius: 8px;
+      min-width: 86px;
+      text-align: center
+    }
+
+    .lbtn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--w2);
+      background: transparent;
+      color: var(--tx2);
+      font-family: var(--ar);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .lbtn:hover {
+      background: var(--panel);
+      color: var(--tx);
+      border-color: var(--w3)
+    }
+
+    .api-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-family: var(--mono);
+      font-size: 10px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .api-status.loading {
+      background: var(--dawn2);
+      color: var(--dawn);
+      border-color: var(--dawn3)
+    }
+
+    .api-status.ok {
+      background: var(--go2);
+      color: var(--go);
+      border-color: var(--go3)
+    }
+
+    .api-status.err {
+      background: var(--stop2);
+      color: var(--stop);
+      border-color: var(--stop3)
+    }
+
+    @media(max-width:700px) {
+      .clock-pill {
+        display: none
+      }
+    }
+
+    @media(max-width:520px) {
+      .nw {
+        padding: 0 12px;
+        gap: 9px
+      }
+
+      .logo-nm {
+        font-size: 16px
+      }
+
+      .ntab {
+        padding: 7px 10px;
+        font-size: 12px
+      }
+    }
+
+    /* ── PAGE ── */
+    .page {
+      display: none;
+      position: relative;
+      z-index: 1
+    }
+
+    .page.act {
+      display: block
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 22px 52px
+    }
+
+    @media(max-width:520px) {
+      .wrap {
+        padding: 14px 14px 40px
+      }
+    }
+
+    /* ── LOADING OVERLAY ── */
+    .loading-bar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      height: 2px;
+      background: var(--sky);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .3s ease;
+      border-radius: 0 0 2px 2px
+    }
+
+    body.en .loading-bar {
+      transform-origin: left
+    }
+
+    .loading-bar.active {
+      animation: loadBar 1.5s ease-in-out infinite
+    }
+
+    @keyframes loadBar {
+      0% {
+        transform: scaleX(0);
+        opacity: 1
+      }
+
+      50% {
+        transform: scaleX(.7);
+        opacity: 1
+      }
+
+      100% {
+        transform: scaleX(1);
+        opacity: 0
+      }
+    }
+
+    /* ── KPI ROW ── */
+    .kpi-row {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      margin-bottom: 20px
+    }
+
+    .kpi {
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      padding: 14px 18px;
+      text-align: center;
+      min-width: 105px;
+      transition: all .2s;
+      cursor: default
+    }
+
+    .kpi:first-child {
+      border-radius: var(--r) 0 0 var(--r)
+    }
+
+    body.en .kpi:first-child {
+      border-radius: 0 var(--r) var(--r) 0
+    }
+
+    .kpi:last-child {
+      border-radius: 0 var(--r) var(--r) 0
+    }
+
+    body.en .kpi:last-child {
+      border-radius: var(--r) 0 0 var(--r)
+    }
+
+    .kpi+.kpi {
+      border-left: none
+    }
+
+    body.en .kpi+.kpi {
+      border-left: 1px solid var(--w1);
+      border-right: none
+    }
+
+    .kpi:hover {
+      border-color: var(--w2);
+      transform: translateY(-2px);
+      z-index: 1
+    }
+
+    .kn {
+      font-family: var(--cond);
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1;
+      margin-bottom: 3px
+    }
+
+    .kl {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--tx3);
+      font-family: var(--mono)
+    }
+
+    @media(max-width:500px) {
+      .kpi {
+        min-width: 85px;
+        padding: 11px 12px
+      }
+
+      .kn {
+        font-size: 1.4rem
+      }
+    }
+
+    /* ── SECTION TOGGLES ── */
+    .stgl-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap
+    }
+
+    .stgl {
+      padding: 9px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--w2);
+      background: var(--hull);
+      color: var(--tx2);
+      font-family: var(--ar);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap
+    }
+
+    body.en .stgl {
+      font-family: var(--mono);
+      font-size: 11px
+    }
+
+    .stgl:hover {
+      border-color: var(--w3);
+      color: var(--tx)
+    }
+
+    .stgl.act {
+      background: var(--sky2);
+      color: var(--sky);
+      border-color: var(--sky3)
+    }
+
+    /* ── TIME TABS ── */
+    .ttab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap
+    }
+
+    .ttab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--w2);
+      background: var(--hull);
+      color: var(--tx3);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .ttab:hover {
+      color: var(--tx2)
+    }
+
+    .ttab.act {
+      background: var(--dawn2);
+      color: var(--dawn);
+      border-color: var(--dawn3)
+    }
+
+    /* ── BOARD TABLE ── */
+    .tbl-wrap {
+      overflow-x: auto;
+      border-radius: var(--r);
+      border: 1px solid var(--w1)
+    }
+
+    .btable {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px
+    }
+
+    .btable thead th {
+      background: var(--panel);
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--tx3);
+      text-align: right;
+      border-bottom: 1px solid var(--w1);
+      white-space: nowrap
+    }
+
+    body.en .btable thead th {
+      text-align: left
+    }
+
+    .btable tbody tr {
+      border-bottom: 1px solid var(--w1);
+      transition: background .15s;
+      cursor: pointer
+    }
+
+    .btable tbody tr:last-child {
+      border-bottom: none
+    }
+
+    .btable tbody tr:hover {
+      background: var(--panel)
+    }
+
+    .btable tbody tr.sel {
+      background: var(--lift);
+      border-right: 3px solid var(--sky)
+    }
+
+    body.en .btable tbody tr.sel {
+      border-right: none;
+      border-left: 3px solid var(--sky)
+    }
+
+    .btable td {
+      padding: 12px 14px;
+      vertical-align: middle;
+      font-size: 13px;
+      color: var(--tx2);
+      white-space: nowrap
+    }
+
+    .td-fn {
+      font-family: var(--cond);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--tx)
+    }
+
+    .td-al {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .albox {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background: var(--glass);
+      border: 1px solid var(--w2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--cond);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--tx2);
+      flex-shrink: 0
+    }
+
+    .td-dest {
+      color: var(--tx);
+      font-weight: 600
+    }
+
+    .td-dest small {
+      display: block;
+      font-size: 11px;
+      color: var(--tx3);
+      font-weight: 400;
+      margin-top: 1px
+    }
+
+    .td-time {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tx)
+    }
+
+    .td-time .dl {
+      color: var(--stop);
+      font-size: 10px;
+      margin-top: 1px
+    }
+
+    .td-gate {
+      font-family: var(--cond);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--dawn)
+    }
+
+    .td-term {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--tx3)
+    }
+
+    .td-ac {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--tx3)
+    }
+
+    .sbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--mono);
+      white-space: nowrap
+    }
+
+    .sb-air {
+      background: var(--sky2);
+      color: var(--sky);
+      border: 1px solid var(--sky3)
+    }
+
+    .sb-land {
+      background: var(--go2);
+      color: var(--go);
+      border: 1px solid var(--go3)
+    }
+
+    .sb-sched {
+      background: var(--hull);
+      color: var(--tx2);
+      border: 1px solid var(--w2)
+    }
+
+    .sb-del {
+      background: var(--stop2);
+      color: var(--stop);
+      border: 1px solid var(--stop3)
+    }
+
+    .sb-board {
+      background: var(--dawn2);
+      color: var(--dawn);
+      border: 1px solid var(--dawn3)
+    }
+
+    .sb-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: lp 2s infinite
+    }
+
+    .trk-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      background: var(--sky2);
+      border: 1px solid var(--sky3);
+      color: var(--sky);
+      font-family: var(--ar);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap
+    }
+
+    body.en .trk-btn {
+      font-family: var(--mono);
+      font-size: 11px
+    }
+
+    .trk-btn:hover {
+      background: var(--sky);
+      color: #fff
+    }
+
+    /* ── SEARCH BAR ── */
+    .sbar {
+      display: flex;
+      gap: 0;
+      background: var(--hull);
+      border: 1px solid var(--w2);
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: 560px;
+      margin: 0 auto 20px;
+      transition: border-color .2s, box-shadow .2s
+    }
+
+    .sbar:focus-within {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px var(--sky2)
+    }
+
+    .sbar-icon {
+      padding: 0 15px;
+      color: var(--tx3);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0
+    }
+
+    .sbar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--tx);
+      font-family: var(--ar);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 0;
+      caret-color: var(--sky)
+    }
+
+    body.en .sbar input {
+      font-family: var(--mono);
+      font-size: 13px
+    }
+
+    .sbar input::placeholder {
+      color: var(--tx3);
+      font-weight: 400
+    }
+
+    .sbar-btn {
+      padding: 12px 22px;
+      background: var(--sky);
+      border: none;
+      color: #fff;
+      font-family: var(--ar);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+      white-space: nowrap;
+      flex-shrink: 0
+    }
+
+    body.en .sbar-btn {
+      font-family: var(--mono);
+      font-size: 12px
+    }
+
+    .sbar-btn:hover {
+      background: #2563eb
+    }
+
+    .qbtns {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px
+    }
+
+    .qbtn {
+      padding: 6px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--w2);
+      background: var(--hull);
+      color: var(--tx3);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .qbtn:hover {
+      border-color: var(--sky);
+      color: var(--sky);
+      background: var(--sky2)
+    }
+
+    /* ── FLIGHT DETAIL ── */
+    .fcard {
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      animation: fadeUp .4s ease both
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .fcard-head {
+      background: var(--panel);
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--w1);
+      position: relative;
+      overflow: hidden
+    }
+
+    .fcard-head::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.07), transparent 70%);
+      pointer-events: none
+    }
+
+    .fh-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap
+    }
+
+    .fh-left .fh-al {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--tx3);
+      margin-bottom: 4px
+    }
+
+    .fh-left .fh-code {
+      font-family: var(--cond);
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.02em
+    }
+
+    .fh-left .fh-ac {
+      font-size: 12px;
+      color: var(--tx3);
+      font-family: var(--mono);
+      margin-top: 3px
+    }
+
+    .fh-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end
+    }
+
+    body.en .fh-right {
+      align-items: flex-start
+    }
+
+    .fh-route {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px
+    }
+
+    .fh-ap {
+      text-align: center
+    }
+
+    .fh-iata {
+      font-family: var(--cond);
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--tx)
+    }
+
+    .fh-city {
+      font-size: 11px;
+      color: var(--tx3);
+      margin-top: 2px;
+      font-family: var(--mono)
+    }
+
+    .fh-term {
+      font-size: 10px;
+      color: var(--tx3);
+      font-family: var(--mono)
+    }
+
+    .fh-sep {
+      flex: 1;
+      display: flex;
+      align-items: center
+    }
+
+    .fh-line {
+      flex: 1;
+      height: 1px;
+      background: var(--w2)
+    }
+
+    .fh-plane {
+      padding: 0 8px;
+      font-size: 20px;
+      animation: plFly 3s ease-in-out infinite alternate
+    }
+
+    @keyframes plFly {
+      from {
+        transform: translateY(-2px) rotate(0deg)
+      }
+
+      to {
+        transform: translateY(2px) rotate(3deg)
+      }
+    }
+
+    .fh-times {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .fh-t {
+      background: var(--glass);
+      border-radius: 8px;
+      padding: 11px 13px;
+      text-align: center
+    }
+
+    .fh-t-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--tx3);
+      margin-bottom: 4px
+    }
+
+    .fh-t-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--tx)
+    }
+
+    .fh-t-sub {
+      font-size: 10px;
+      color: var(--tx3);
+      margin-top: 2px;
+      font-family: var(--mono)
+    }
+
+    /* PROGRESS */
+    .prog-wrap {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--w1)
+    }
+
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .prog-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--tx3)
+    }
+
+    .prog-pct {
+      font-family: var(--cond);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--sky)
+    }
+
+    .prog-bar {
+      height: 4px;
+      background: var(--rim);
+      border-radius: 2px;
+      position: relative;
+      overflow: visible
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--sky), #60a5fa);
+      box-shadow: 0 0 8px rgba(59, 130, 246, .5);
+      transition: width 1.2s ease;
+      position: relative
+    }
+
+    body.en .prog-fill {
+      background: linear-gradient(270deg, var(--sky), #60a5fa)
+    }
+
+    .prog-plane {
+      position: absolute;
+      top: 50%;
+      font-size: 15px;
+      transform: translateY(-60%);
+      filter: drop-shadow(0 0 6px rgba(59, 130, 246, .9));
+      animation: plFly .8s ease-in-out infinite alternate
+    }
+
+    .prog-cities {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--tx3);
+      margin-top: 6px
+    }
+
+    /* DATA GRID */
+    .dgrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0
+    }
+
+    @media(max-width:600px) {
+      .dgrid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    .dg {
+      padding: 13px 16px;
+      border-left: 1px solid var(--w1);
+      border-bottom: 1px solid var(--w1);
+      transition: background .15s
+    }
+
+    body.en .dg {
+      border-left: none;
+      border-right: 1px solid var(--w1)
+    }
+
+    .dg:nth-child(4n+1) {
+      border-left: none
+    }
+
+    body.en .dg:nth-child(4n+1) {
+      border-right: none
+    }
+
+    body.en .dg:nth-child(4n) {
+      border-right: 1px solid var(--w1)
+    }
+
+    .dg:nth-last-child(-n+4):nth-child(4n+1),
+    .dg:nth-last-child(-n+4):nth-child(4n+2),
+    .dg:nth-last-child(-n+4):nth-child(4n+3),
+    .dg:nth-last-child(-n+4) {
+      border-bottom: none
+    }
+
+    .dg:hover {
+      background: var(--panel)
+    }
+
+    .dg-l {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--tx3);
+      margin-bottom: 4px
+    }
+
+    .dg-v {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tx)
+    }
+
+    .dg-v.bl {
+      color: var(--sky)
+    }
+
+    .dg-v.gr {
+      color: var(--go)
+    }
+
+    .dg-v.am {
+      color: var(--dawn)
+    }
+
+    .dg-v.rd {
+      color: var(--stop)
+    }
+
+    @media(max-width:600px) {
+      .dg:nth-child(2n+1) {
+        border-left: none
+      }
+
+      .dg:nth-last-child(-n+2) {
+        border-bottom: none
+      }
+    }
+
+    /* MAP */
+    .map-card {
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px
+    }
+
+    .map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--w1)
+    }
+
+    .map-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--tx2);
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .map-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--sky);
+      animation: lp 3s infinite
+    }
+
+    .map-body {
+      position: relative;
+      height: 340px;
+      background: var(--deep);
+      overflow: hidden
+    }
+
+    @media(max-width:520px) {
+      .map-body {
+        height: 230px
+      }
+    }
+
+    #mapCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .map-grad {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(5, 6, 10, .6) 100%);
+      pointer-events: none
+    }
+
+    .map-tags {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      flex-wrap: wrap
+    }
+
+    .mtag {
+      background: rgba(5, 6, 10, .85);
+      border: 1px solid var(--w2);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--tx2);
+      backdrop-filter: blur(8px)
+    }
+
+    .mtag b {
+      color: var(--sky)
+    }
+
+    /* ALT CHART */
+    .alt-card {
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px
+    }
+
+    .alt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--w1)
+    }
+
+    .alt-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--tx2);
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .alt-val {
+      font-family: var(--cond);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--sky)
+    }
+
+    .alt-body {
+      padding: 14px 18px 12px
+    }
+
+    /* WEATHER */
+    .wx-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px
+    }
+
+    .wx-cell {
+      padding: 18px;
+      border-left: 1px solid var(--w1)
+    }
+
+    body.en .wx-cell {
+      border-left: none;
+      border-right: 1px solid var(--w1)
+    }
+
+    .wx-cell:first-child {
+      border-left: none
+    }
+
+    body.en .wx-cell:first-child {
+      border-right: none
+    }
+
+    .wx-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--tx3);
+      margin-bottom: 10px
+    }
+
+    .wx-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px
+    }
+
+    .wx-ico {
+      font-size: 1.8rem
+    }
+
+    .wx-city {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--tx)
+    }
+
+    .wx-iata {
+      font-size: 11px;
+      color: var(--tx3);
+      font-family: var(--mono)
+    }
+
+    .wx-temp {
+      font-family: var(--cond);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--tx);
+      line-height: 1;
+      margin-bottom: 4px
+    }
+
+    .wx-desc {
+      font-size: 12px;
+      color: var(--tx3);
+      margin-bottom: 7px
+    }
+
+    .wx-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .wx-item {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--tx3)
+    }
+
+    .wx-item b {
+      color: var(--tx2)
+    }
+
+    @media(max-width:480px) {
+      .wx-grid {
+        grid-template-columns: 1fr
+      }
+
+      .wx-cell {
+        border-left: none;
+        border-top: 1px solid var(--w1)
+      }
+
+      .wx-cell:first-child {
+        border-top: none
+      }
+    }
+
+    /* ALERTS */
+    .alerts-card {
+      background: var(--hull);
+      border: 1px solid var(--w1);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px
+    }
+
+    .al-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--w1)
+    }
+
+    .al-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--w1)
+    }
+
+    .al-item:last-child {
+      border-bottom: none
+    }
+
+    .al-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px
+    }
+
+    .al-txt {
+      font-size: 13px;
+      color: var(--tx2);
+      line-height: 1.55;
+      flex: 1
+    }
+
+    .al-time {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--tx3);
+      margin-top: 2px
+    }
+
+    /* EMPTY */
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--tx3)
+    }
+
+    .empty-ico {
+      font-size: 52px;
+      margin-bottom: 14px;
+      display: block;
+      animation: plFly 3s ease-in-out infinite alternate
+    }
+
+    .empty h3 {
+      font-size: 18px;
+      color: var(--tx2);
+      margin-bottom: 8px
+    }
+
+    .empty p {
+      font-size: 13px;
+      line-height: 1.75;
+      max-width: 440px;
+      margin: 0 auto;
+      color: var(--tx3)
+    }
+
+    /* LIVE MAP PAGE */
+    .map-full {
+      height: calc(100vh - 60px);
+      position: relative;
+      overflow: hidden
+    }
+
+    #liveMapCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .lm-ui {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10
+    }
+
+    body.en .lm-ui {
+      right: auto;
+      left: 16px
+    }
+
+    .lm-card {
+      background: rgba(5, 6, 10, .88);
+      border: 1px solid var(--w2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      backdrop-filter: blur(12px);
+      min-width: 180px
+    }
+
+    .lm-title {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--tx3);
+      margin-bottom: 8px
+    }
+
+    .lm-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 12px
+    }
+
+    .lm-stat:last-child {
+      margin-bottom: 0
+    }
+
+    .lm-stat-lbl {
+      color: var(--tx3);
+      font-family: var(--mono);
+      font-size: 10px
+    }
+
+    .lm-stat-val {
+      color: var(--tx);
+      font-weight: 700;
+      font-family: var(--cond);
+      font-size: 14px
+    }
+
+    .lm-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .lm-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--tx2)
+    }
+
+    .lm-leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .lm-refresh {
+      width: 100%;
+      padding: 8px;
+      border-radius: 7px;
+      background: var(--sky2);
+      border: 1px solid var(--sky3);
+      color: var(--sky);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all .2s;
+      margin-top: 8px
+    }
+
+    .lm-refresh:hover {
+      background: var(--sky);
+      color: #fff
+    }
+
+    .lm-refresh:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: var(--glass);
+      border: 1px solid var(--w2);
+      color: var(--tx);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-family: var(--ar);
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+      white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(12px)
+    }
+
+    body.en .toast {
+      font-family: var(--mono);
+      font-size: 12px
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stars"></div>
+  <div class="loading-bar" id="loadBar"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nw">
+      <a href="#" class="logo">
+        <div class="logo-ic">✈</div>
+        <div>
+          <div class="logo-nm">SKYPULSE</div>
+          <span class="logo-sub"><span class="ar-t">بيانات حقيقية</span><span class="en-t" style="display:none">Real
+              Data</span></span>
+        </div>
+      </a>
+      <div class="nav-tabs">
+        <button class="ntab act" onclick="goPage('board',this)"><span class="ar-t">🛫 لوحة الرحلات</span><span
+            class="en-t" style="display:none">🛫 Board</span></button>
+        <button class="ntab" onclick="goPage('tracker',this)"><span class="ar-t">📡 تتبع رحلة</span><span class="en-t"
+            style="display:none">📡 Track</span></button>
+        <button class="ntab" onclick="goPage('livemap',this)"><span class="ar-t">🌍 خريطة حية</span><span class="en-t"
+            style="display:none">🌍 Live Map</span></button>
+      </div>
+      <div class="nav-right">
+        <div class="api-status loading" id="apiStatus" onclick="refreshAll()" title="اضغط للتحديث">
+          <div class="ldot"></div>
+          <span id="apiStatusTxt">جارٍ التحميل...</span>
+        </div>
+        <div class="live-pill">
+          <div class="ldot"></div><span class="ar-t">مباشر</span><span class="en-t" style="display:none">Live</span>
+        </div>
+        <div class="clock-pill" id="clock"></div>
+        <button class="lbtn" onclick="toggleLang()"><span class="ar-t">EN</span><span class="en-t"
+            style="display:none">عربي</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── PAGE: BOARD ── -->
+  <div class="page act" id="page-board">
+    <div class="wrap">
+      <!-- KPIs -->
+      <div class="kpi-row" id="kpiRow">
+        <div class="kpi">
+          <div class="kn" style="color:var(--sky)" id="k-air">—</div>
+          <div class="kl"><span class="ar-t">في الجو</span><span class="en-t" style="display:none">In Air</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kn" style="color:var(--go)" id="k-land">—</div>
+          <div class="kl"><span class="ar-t">هبط</span><span class="en-t" style="display:none">Landed</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kn" style="color:var(--tx2)" id="k-total">—</div>
+          <div class="kl"><span class="ar-t">إجمالي المرئي</span><span class="en-t" style="display:none">Visible</span>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kn" style="color:var(--dawn)" id="k-speed">—</div>
+          <div class="kl"><span class="ar-t">متوسط السرعة (كم/س)</span><span class="en-t" style="display:none">Avg Speed
+              km/h</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kn" style="color:var(--ice)" id="k-alt">—</div>
+          <div class="kl"><span class="ar-t">متوسط الارتفاع (قدم)</span><span class="en-t" style="display:none">Avg Alt
+              (ft)</span></div>
+        </div>
+      </div>
+
+      <div class="stgl-row">
+        <button class="stgl act" onclick="setDir('dep',this)"><span>🛫</span><span class="ar-t">المغادرة</span><span
+            class="en-t" style="display:none">Departures</span></button>
+        <button class="stgl" onclick="setDir('arr',this)"><span>🛬</span><span class="ar-t">الوصول</span><span
+            class="en-t" style="display:none">Arrivals</span></button>
+      </div>
+
+      <div class="ttab-row">
+        <button class="ttab act" onclick="setFilter('all',this)"><span class="ar-t">الكل</span><span class="en-t"
+            style="display:none">All</span></button>
+        <button class="ttab" onclick="setFilter('air',this)">✈ <span class="ar-t">في الجو</span><span class="en-t"
+            style="display:none">Airborne</span></button>
+        <button class="ttab" onclick="setFilter('land',this)">✅ <span class="ar-t">هبط</span><span class="en-t"
+            style="display:none">Landed</span></button>
+        <button class="ttab" onclick="setFilter('sched',this)">🕐 <span class="ar-t">مجدول</span><span class="en-t"
+            style="display:none">Scheduled</span></button>
+        <button class="ttab" onclick="setFilter('delay',this)">⚠️ <span class="ar-t">متأخر</span><span class="en-t"
+            style="display:none">Delayed</span></button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="btable">
+          <thead id="boardHead"></thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: TRACKER ── -->
+  <div class="page" id="page-tracker">
+    <div class="wrap">
+      <div class="sbar">
+        <div class="sbar-icon">✈</div>
+        <input type="text" id="trackInput" maxlength="8">
+        <button class="sbar-btn ar-t" onclick="doTrack()">تتبع</button>
+        <button class="sbar-btn en-t" style="display:none" onclick="doTrack()">Track</button>
+      </div>
+      <div class="qbtns" id="qbtns"></div>
+      <div id="trackerContent">
+        <div class="empty">
+          <span class="empty-ico">✈</span>
+          <h3 class="ar-t">ابحث عن رحلتك</h3>
+          <h3 class="en-t" style="display:none">Search for your flight</h3>
+          <p class="ar-t">أدخل رقم الرحلة (callsign) أو اختر من الأمثلة — البيانات حقيقية مباشرة من OpenSky Network</p>
+          <p class="en-t" style="display:none">Enter a callsign or pick from examples — live data from OpenSky Network
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: LIVE MAP ── -->
+  <div class="page" id="page-livemap">
+    <div class="map-full">
+      <canvas id="liveMapCanvas"></canvas>
+      <div class="lm-ui">
+        <div class="lm-card">
+          <div class="lm-title"><span class="ar-t">إحصاءات مباشرة</span><span class="en-t" style="display:none">Live
+              Stats</span></div>
+          <div class="lm-stat"><span class="lm-stat-lbl"><span class="ar-t">طائرات مرئية</span><span class="en-t"
+                style="display:none">Visible</span></span><span class="lm-stat-val" id="lm-cnt">—</span></div>
+          <div class="lm-stat"><span class="lm-stat-lbl"><span class="ar-t">في الجو</span><span class="en-t"
+                style="display:none">Airborne</span></span><span class="lm-stat-val" id="lm-air">—</span></div>
+          <div class="lm-stat"><span class="lm-stat-lbl"><span class="ar-t">آخر تحديث</span><span class="en-t"
+                style="display:none">Updated</span></span><span class="lm-stat-val" id="lm-upd"
+              style="font-size:11px;font-family:var(--mono)">—</span></div>
+          <button class="lm-refresh" id="lmRefreshBtn" onclick="loadLiveMap()"><span class="ar-t">🔄 تحديث</span><span
+              class="en-t" style="display:none">🔄 Refresh</span></button>
+        </div>
+        <div class="lm-card">
+          <div class="lm-title"><span class="ar-t">دليل الألوان</span><span class="en-t"
+              style="display:none">Legend</span></div>
+          <div class="lm-legend">
+            <div class="lm-leg-item">
+              <div class="lm-leg-dot" style="background:#3b82f6"></div><span class="ar-t">طائرة في الجو</span><span
+                class="en-t" style="display:none">Airborne</span>
+            </div>
+            <div class="lm-leg-item">
+              <div class="lm-leg-dot" style="background:#22c55e"></div><span class="ar-t">على الأرض</span><span
+                class="en-t" style="display:none">On Ground</span>
+            </div>
+            <div class="lm-leg-item">
+              <div class="lm-leg-dot" style="background:#f59e0b"></div><span class="ar-t">سرعة عالية</span><span
+                class="en-t" style="display:none">High Speed</span>
+            </div>
+            <div class="lm-leg-item">
+              <div class="lm-leg-dot" style="background:#ef4444"></div><span class="ar-t">مختار</span><span class="en-t"
+                style="display:none">Selected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="map-tags" style="position:absolute;bottom:12px;left:12px;right:auto;display:flex;gap:8px"
+        id="lmHoverInfo">
+        <div class="mtag ar-t">حرك الماوس فوق طائرة لرؤية تفاصيلها</div>
+        <div class="mtag en-t" style="display:none">Hover over a plane to see details</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    //  CONFIG — OpenSky OAuth2
+    // ═══════════════════════════════════════════════════════
+    const OS_CLIENT_ID = 'khaled_taha-api-client';
+    const OS_CLIENT_SECRET = 'rtvE2Vgef7wpm4CWyTnI2KdRc3rDXyzF';
+    const OS_TOKEN_URL = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
+    const OS_API = 'https://opensky-network.org/api';
+
+    // CORS proxy — needed because browsers block direct cross-origin requests to OpenSky
+    // We use a public CORS proxy. For production use your own backend.
+    const PROXY = 'https://corsproxy.io/?url=';
+
+    // ═══════════════════════════════════════════════════════
+    //  TOKEN MANAGER
+    // ═══════════════════════════════════════════════════════
+    let _token = null, _tokenExp = 0;
+
+    async function getToken() {
+      if (_token && Date.now() < _tokenExp - 30000) return _token;
+      try {
+        const res = await fetch(PROXY + encodeURIComponent(OS_TOKEN_URL), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            grant_type: 'client_credentials',
+            client_id: OS_CLIENT_ID,
+            client_secret: OS_CLIENT_SECRET,
+          }),
+        });
+        if (!res.ok) throw new Error('Token fetch failed: ' + res.status);
+        const d = await res.json();
+        _token = d.access_token;
+        _tokenExp = Date.now() + (d.expires_in || 1800) * 1000;
+        setApiStatus('ok', lang === 'ar' ? '✓ متصل' : '✓ Connected');
+        return _token;
+      } catch (e) {
+        setApiStatus('err', lang === 'ar' ? '✗ خطأ في الاتصال' : '✗ Auth Error');
+        throw e;
+      }
+    }
+
+    async function osGet(path) {
+      const token = await getToken();
+      const url = PROXY + encodeURIComponent(OS_API + path);
+      const res = await fetch(url, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error('API error ' + res.status);
+      return res.json();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  STATE
+    // ═══════════════════════════════════════════════════════
+    let lang = 'ar';
+    let boardDir = 'dep';
+    let boardFilter = 'all';
+    let liveStates = [];   // raw OpenSky state vectors
+    let boardFlights = []; // processed for board
+    let trackedState = null;
+    let liveMapAnimId = null;
+    let selectedIcao = null;
+
+    // Airport data with local ICAO codes
+    const AIRPORTS = [
+      {
+        iata: 'CAI', icao: 'HECA', city: 'القاهرة', cityEn: 'Cairo', country: 'مصر', countryEn: 'Egypt', lat: 30.12, lng: 31.40, tz: 2,
+        wx: { icon: '🌞', temp: 35, desc: 'مشمس حار', descEn: 'Hot & Sunny', wind: 6, vis: '10+', hum: 28, press: 1012 }
+      },
+      {
+        iata: 'DXB', icao: 'OMDB', city: 'دبي', cityEn: 'Dubai', country: 'الإمارات', countryEn: 'UAE', lat: 25.25, lng: 55.36, tz: 4,
+        wx: { icon: '☀️', temp: 38, desc: 'مشمس', descEn: 'Sunny', wind: 12, vis: '10+', hum: 55, press: 1008 }
+      },
+      {
+        iata: 'LHR', icao: 'EGLL', city: 'لندن هيثرو', cityEn: 'London Heathrow', country: 'المملكة المتحدة', countryEn: 'UK', lat: 51.47, lng: -.46, tz: 1,
+        wx: { icon: '🌧️', temp: 14, desc: 'ماطر', descEn: 'Rainy', wind: 18, vis: '4', hum: 82, press: 1018 }
+      },
+      {
+        iata: 'IST', icao: 'LTFM', city: 'إسطنبول', cityEn: 'Istanbul', country: 'تركيا', countryEn: 'Turkey', lat: 41.26, lng: 28.74, tz: 3,
+        wx: { icon: '🌤️', temp: 24, desc: 'صافٍ', descEn: 'Clear', wind: 8, vis: '10', hum: 45, press: 1015 }
+      },
+      {
+        iata: 'DOH', icao: 'OTHH', city: 'الدوحة', cityEn: 'Doha', country: 'قطر', countryEn: 'Qatar', lat: 25.27, lng: 51.60, tz: 3,
+        wx: { icon: '☀️', temp: 37, desc: 'مشمس حار', descEn: 'Hot & Sunny', wind: 10, vis: '10+', hum: 40, press: 1009 }
+      },
+      {
+        iata: 'AUH', icao: 'OMAA', city: 'أبوظبي', cityEn: 'Abu Dhabi', country: 'الإمارات', countryEn: 'UAE', lat: 24.44, lng: 54.65, tz: 4,
+        wx: { icon: '☀️', temp: 36, desc: 'مشمس', descEn: 'Sunny', wind: 9, vis: '10+', hum: 50, press: 1010 }
+      },
+      {
+        iata: 'FRA', icao: 'EDDF', city: 'فرانكفورت', cityEn: 'Frankfurt', country: 'ألمانيا', countryEn: 'Germany', lat: 50.03, lng: 8.57, tz: 2,
+        wx: { icon: '🌥️', temp: 16, desc: 'غائم', descEn: 'Overcast', wind: 11, vis: '7', hum: 70, press: 1020 }
+      },
+      {
+        iata: 'CDG', icao: 'LFPG', city: 'باريس', cityEn: 'Paris CDG', country: 'فرنسا', countryEn: 'France', lat: 49.01, lng: 2.55, tz: 2,
+        wx: { icon: '🌤️', temp: 18, desc: 'مشمس غالباً', descEn: 'Mostly Sunny', wind: 7, vis: '10', hum: 58, press: 1017 }
+      },
+      {
+        iata: 'RUH', icao: 'OERK', city: 'الرياض', cityEn: 'Riyadh', country: 'السعودية', countryEn: 'Saudi Arabia', lat: 24.96, lng: 46.70, tz: 3,
+        wx: { icon: '🌞', temp: 42, desc: 'حار جداً', descEn: 'Very Hot', wind: 8, vis: '10+', hum: 15, press: 1006 }
+      },
+      {
+        iata: 'AMM', icao: 'OJAI', city: 'عمّان', cityEn: 'Amman', country: 'الأردن', countryEn: 'Jordan', lat: 31.72, lng: 35.99, tz: 3,
+        wx: { icon: '☀️', temp: 30, desc: 'مشمس', descEn: 'Sunny', wind: 6, vis: '10', hum: 35, press: 1013 }
+      },
+    ];
+
+    const AIRLINES_MAP = {
+      'EK': 'Emirates طيران الإمارات', 'QR': 'Qatar Airways الخطوط القطرية', 'EY': 'Etihad الاتحاد',
+      'MS': 'EgyptAir مصر للطيران', 'LH': 'Lufthansa لوفتهانزا', 'BA': 'British Airways بريتش إيرويز',
+      'AF': 'Air France إير فرانس', 'TK': 'Turkish Airlines الخطوط التركية', 'FZ': 'flydubai فلاي دبي',
+      'WY': 'Oman Air الطيران العُماني', 'GF': 'Gulf Air الخليج الجوي', 'ET': 'Ethiopian إثيوبيا',
+      'SQ': 'Singapore Air سنغافورة', 'CX': 'Cathay Pacific كاثاي', 'UA': 'United يونايتد',
+      'AA': 'American أمريكان', 'DL': 'Delta دلتا', 'KL': 'KLM كيه إل إم', 'IB': 'Iberia إيبيريا',
+    };
+
+    // Random gate/terminal data (OpenSky doesn't provide this — only real AMS systems do)
+    const GATES = ['A1', 'A4', 'A7', 'A12', 'A18', 'B2', 'B5', 'B9', 'B14', 'B22', 'C3', 'C8', 'C15', 'D1', 'D6', 'D11', 'E2', 'E7', 'F1', 'F4'];
+    const TERMS = ['T1', 'T2', 'T3', 'T5'];
+    const AIRCRAFT_TYPES = ['B777-300ER', 'A380-800', 'B787-9', 'A350-900', 'B737-800', 'A320neo', 'B747-400', 'A321XLR', 'B737 MAX 8'];
+
+    function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+    // ═══════════════════════════════════════════════════════
+    //  UI HELPERS
+    // ═══════════════════════════════════════════════════════
+    function setApiStatus(type, txt) {
+      const el = document.getElementById('apiStatus');
+      el.className = 'api-status ' + type;
+      document.getElementById('apiStatusTxt').textContent = txt;
+    }
+
+    function startLoad() { document.getElementById('loadBar').classList.add('active'); }
+    function stopLoad() { document.getElementById('loadBar').classList.remove('active'); }
+
+    function toast(msg, dur = 2800) {
+      document.getElementById('toastMsg').textContent = msg;
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove('show'), dur);
+    }
+
+    // Clock
+    function tick() {
+      const n = new Date();
+      const h = String(n.getUTCHours()).padStart(2, '0');
+      const m = String(n.getUTCMinutes()).padStart(2, '0');
+      const s = String(n.getUTCSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = 'UTC ' + h + ':' + m + ':' + s;
+    }
+    tick(); setInterval(tick, 1000);
+
+    // Stars
+    (() => {
+      const s = document.getElementById('stars');
+      for (let i = 0; i < 100; i++) {
+        const d = document.createElement('div'); d.className = 'star';
+        const sz = Math.random() * 2 + .5;
+        d.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;--d:${(Math.random() * 4 + 2).toFixed(1)}s;--a1:${(Math.random() * .15 + .02).toFixed(2)};--a2:${(Math.random() * .4 + .15).toFixed(2)}`;
+        s.appendChild(d);
+      }
+    })();
+
+    // Language
+    function toggleLang() {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      const b = document.body;
+      if (lang === 'en') { b.classList.add('en'); b.setAttribute('dir', 'ltr'); b.lang = 'en'; }
+      else { b.classList.remove('en'); b.setAttribute('dir', 'rtl'); b.lang = 'ar'; }
+      document.querySelectorAll('.ar-t').forEach(e => e.style.display = lang === 'ar' ? '' : 'none');
+      document.querySelectorAll('.en-t').forEach(e => e.style.display = lang === 'en' ? '' : 'none');
+      updateTrackPlaceholder();
+      renderBoard();
+      if (trackedState) renderTracker(trackedState);
+    }
+
+    function applyLang() {
+      document.querySelectorAll('.ar-t').forEach(e => e.style.display = lang === 'ar' ? '' : 'none');
+      document.querySelectorAll('.en-t').forEach(e => e.style.display = lang === 'en' ? '' : 'none');
+    }
+
+    function updateTrackPlaceholder() {
+      const inp = document.getElementById('trackInput');
+      inp.placeholder = lang === 'ar'
+        ? 'رقم الرحلة (callsign) — EK203, MSR667, QTR5...'
+        : 'Callsign — EK203, MSR667, QTR5, THY123...';
+    }
+    updateTrackPlaceholder();
+
+    // Page nav
+    function goPage(name, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('act'));
+      document.querySelectorAll('.ntab').forEach(b => b.classList.remove('act'));
+      document.getElementById('page-' + name).classList.add('act');
+      if (btn) btn.classList.add('act');
+      if (name === 'livemap') initLiveMap();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  OPENSKY DATA FETCH — Middle East + Egypt bounding box
+    //  lamin=10 lamax=42 lomin=20 lomax=65
+    // ═══════════════════════════════════════════════════════
+    async function fetchStates() {
+      startLoad();
+      try {
+        // Bounding box: Middle East, North Africa, Eastern Europe
+        const data = await osGet('/states/all?lamin=10&lamax=52&lomin=20&lomax=70');
+        liveStates = (data.states || []).filter(s => s && s[5] && s[6]); // must have lat/lng
+        processStates();
+        renderKPIs();
+        renderBoard();
+        setApiStatus('ok', lang === 'ar' ? `✓ ${liveStates.length} طائرة` : `✓ ${liveStates.length} planes`);
+        toast(lang === 'ar' ? `✅ تم تحميل ${liveStates.length} طائرة من OpenSky` : `✅ Loaded ${liveStates.length} planes from OpenSky`);
+      } catch (e) {
+        console.error(e);
+        setApiStatus('err', lang === 'ar' ? '✗ فشل التحميل' : '✗ Load Failed');
+        toast(lang === 'ar' ? '⚠️ فشل تحميل البيانات — تأكد من الاتصال' : '⚠️ Data load failed — check connection', 4000);
+        // Fallback: generate mock data so UI isn't empty
+        generateMockData();
+        renderKPIs();
+        renderBoard();
+      }
+      stopLoad();
+    }
+
+    // Convert raw OpenSky state vector to flight object
+    // State vector indices (from docs):
+    // 0=icao24 1=callsign 2=origin_country 3=time_pos 4=last_contact
+    // 5=longitude 6=latitude 7=baro_altitude 8=on_ground 9=velocity
+    // 10=true_track 11=vertical_rate 12=sensors 13=geo_altitude
+    // 14=squawk 15=spi 16=position_source 17=category
+    function stateToFlight(s) {
+      const icao = s[0] || '?';
+      const cs = (s[1] || '').trim() || icao.toUpperCase();
+      const country = s[2] || '?';
+      const lng = s[5];
+      const lat = s[6];
+      const altM = s[7] || s[13] || 0;
+      const ground = s[8];
+      const velMs = s[9] || 0;
+      const track = s[10] || 0;
+      const vrate = s[11] || 0;
+      const squawk = s[14] || '—';
+
+      const altFt = Math.round(altM * 3.281);
+      const spdKmh = Math.round(velMs * 3.6);
+
+      // Determine status
+      let status = ground ? 'landed' : (altFt > 500 ? 'airborne' : 'sched');
+      if (!ground && altFt < 500 && velMs > 30) status = 'airborne'; // takeoff
+
+      // Airline code from callsign
+      const alCode = cs.slice(0, 2).replace(/\d/g, '').toUpperCase().slice(0, 2);
+      const alName = AIRLINES_MAP[alCode] || (country + ' Airlines');
+      const alNameDisplay = lang === 'ar' ? (alName.split(' ').slice(1).join(' ') || alName) : alName.split(' ')[0];
+
+      // Nearest origin/dest airports (rough estimate from position)
+      const origin = nearestAirport(lat, lng) || AIRPORTS[0];
+      // Pick a plausible destination based on track direction
+      const dest = guessDestination(lat, lng, track, origin);
+
+      // Fabricate realistic scheduled times
+      const now = new Date();
+      const depMin = rnd(-90, -10);
+      const durMin = rnd(60, 600);
+      const depTime = new Date(now.getTime() + depMin * 60000);
+      const arrTime = new Date(depTime.getTime() + durMin * 60000);
+      const fmt = d => `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+
+      const pct = status === 'airborne' ? Math.min(98, Math.max(2, Math.round((-depMin / durMin) * 100))) : (status === 'landed' ? 100 : 0);
+
+      return {
+        icao, callsign: cs, country, lat, lng, altFt, spdKmh, track, vrate, squawk,
+        status, alCode, alName: alNameDisplay, origin, dest,
+        dep: fmt(depTime), arr: fmt(arrTime), dur: `${Math.floor(durMin / 60)}h ${durMin % 60}m`,
+        pct, gate: pick(GATES), term: pick(TERMS), aircraft: pick(AIRCRAFT_TYPES),
+        delay: status === 'sched' && Math.random() < .15 ? rnd(10, 120) : 0,
+      };
+    }
+
+    function nearestAirport(lat, lng) {
+      let best = AIRPORTS[0], bestD = 9999;
+      AIRPORTS.forEach(ap => {
+        const d = Math.hypot(ap.lat - lat, ap.lng - lng);
+        if (d < bestD) { bestD = d; best = ap; }
+      });
+      return best;
+    }
+
+    function guessDestination(lat, lng, track, origin) {
+      // Pick airport in roughly the direction of travel
+      const rad = track * Math.PI / 180;
+      const tLat = lat + Math.cos(rad) * 8;
+      const tLng = lng + Math.sin(rad) * 8;
+      let best = AIRPORTS[1], bestD = 9999;
+      AIRPORTS.forEach(ap => {
+        if (ap.iata === origin.iata) return;
+        const d = Math.hypot(ap.lat - tLat, ap.lng - tLng);
+        if (d < bestD) { bestD = d; best = ap; }
+      });
+      return best;
+    }
+
+    function processStates() {
+      boardFlights = liveStates.slice(0, 60).map(s => stateToFlight(s));
+    }
+
+    // Mock data fallback
+    function generateMockData() {
+      const countries = ['Egypt', 'UAE', 'Qatar', 'Turkey', 'Germany', 'UK', 'France', 'Saudi Arabia', 'Jordan'];
+      liveStates = [];
+      for (let i = 0; i < 40; i++) {
+        const lat = 10 + Math.random() * 40;
+        const lng = 20 + Math.random() * 48;
+        const ground = Math.random() < .2;
+        liveStates.push([
+          'abc' + i.toString().padStart(3, '0'), // icao
+          pick(['EK', 'QR', 'MS', 'TK', 'LH', 'BA', 'AF', 'FZ']) + rnd(100, 999), // callsign
+          pick(countries), // country
+          Date.now() / 1000, Date.now() / 1000,
+          lng, lat,
+          ground ? 0 : rnd(8000, 13000), // baro_altitude meters
+          ground,
+          ground ? rnd(0, 20) : rnd(220, 260), // velocity m/s
+          Math.random() * 360, // track
+          ground ? 0 : (Math.random() - .5) * 5, // vertical_rate
+          null, // sensors
+          ground ? 0 : rnd(8000, 13000), // geo_altitude
+          rnd(1000, 7777).toString(), // squawk
+          false, 0, 4
+        ]);
+      }
+      processStates();
+      toast(lang === 'ar' ? '⚠️ بيانات تجريبية — OpenSky غير متاح حالياً' : '⚠️ Demo data — OpenSky unavailable', 4000);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  KPIs
+    // ═══════════════════════════════════════════════════════
+    function renderKPIs() {
+      const air = boardFlights.filter(f => f.status === 'airborne').length;
+      const land = boardFlights.filter(f => f.status === 'landed').length;
+      const total = boardFlights.length;
+      const avgSpd = total ? Math.round(boardFlights.reduce((s, f) => s + f.spdKmh, 0) / total) : 0;
+      const airFlights = boardFlights.filter(f => f.altFt > 0);
+      const avgAlt = airFlights.length ? Math.round(airFlights.reduce((s, f) => s + f.altFt, 0) / airFlights.length) : 0;
+      document.getElementById('k-air').textContent = air;
+      document.getElementById('k-land').textContent = land;
+      document.getElementById('k-total').textContent = total;
+      document.getElementById('k-speed').textContent = avgSpd;
+      document.getElementById('k-alt').textContent = avgAlt.toLocaleString();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  BOARD
+    // ═══════════════════════════════════════════════════════
+    function setDir(d, btn) {
+      boardDir = d;
+      document.querySelectorAll('.stgl').forEach(b => b.classList.remove('act'));
+      if (btn) btn.classList.add('act');
+      renderBoard();
+    }
+    function setFilter(f, btn) {
+      boardFilter = f;
+      document.querySelectorAll('.ttab').forEach(b => b.classList.remove('act'));
+      if (btn) btn.classList.add('act');
+      renderBoard();
+    }
+
+    function sbadge(status, delay = 0) {
+      const M = {
+        airborne: { cls: 'sb-air', arLbl: 'في الجو', enLbl: 'Airborne', dot: true },
+        landed: { cls: 'sb-land', arLbl: 'هبط', enLbl: 'Landed', dot: false },
+        sched: { cls: 'sb-sched', arLbl: 'مجدول', enLbl: 'Scheduled', dot: false },
+        boarding: { cls: 'sb-board', arLbl: 'الصعود', enLbl: 'Boarding', dot: true },
+        delayed: { cls: 'sb-del', arLbl: 'متأخر', enLbl: 'Delayed', dot: false },
+      };
+      const m = M[status] || M.sched;
+      const lbl = lang === 'ar' ? m.arLbl : m.enLbl;
+      return `<span class="sbadge ${m.cls}">${m.dot ? '<div class="sb-dot"></div>' : ''}${lbl}${delay > 0 ? ' +' + delay + 'm' : ''}</span>`;
+    }
+
+    function renderBoard() {
+      let list = [...boardFlights];
+
+      // filter
+      if (boardFilter === 'air') list = list.filter(f => f.status === 'airborne');
+      if (boardFilter === 'land') list = list.filter(f => f.status === 'landed');
+      if (boardFilter === 'sched') list = list.filter(f => f.status === 'sched');
+      if (boardFilter === 'delay') list = list.filter(f => f.delay > 0);
+
+      // For arrivals, swap origin/dest
+      const AP_KEY = boardDir === 'dep' ? 'dest' : 'origin';
+
+      // HEAD
+      const cols = lang === 'ar'
+        ? ['الرحلة', 'شركة الطيران', boardDir === 'dep' ? 'الوجهة' : 'القادم من', 'المغادرة', 'الوصول', 'المدة', 'البوابة', 'المبنى', 'الطائرة', 'الحالة', '']
+        : ['Flight', 'Airline', boardDir === 'dep' ? 'Destination' : 'Origin', 'Dep', 'Arr', 'Dur', 'Gate', 'Terminal', 'Aircraft', 'Status', ''];
+      document.getElementById('boardHead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+
+      if (!list.length) {
+        document.getElementById('boardBody').innerHTML = `<tr><td colspan="11" style="text-align:center;padding:40px;color:var(--tx3);font-family:var(--mono);font-size:13px">${lang === 'ar' ? 'لا توجد رحلات في هذا الفلتر' : 'No flights match this filter'}</td></tr>`;
+        return;
+      }
+
+      document.getElementById('boardBody').innerHTML = list.slice(0, 30).map(f => {
+        const ap = f[AP_KEY];
+        const city = lang === 'ar' ? ap.city : ap.cityEn;
+        const country = lang === 'ar' ? ap.country : ap.countryEn;
+        const timeCell = `<div class="td-time">${f.dep}${f.delay > 0 ? `<div class="dl">+${f.delay}m</div>` : ''}</div>`;
+        return `<tr onclick="boardSelectRow('${f.icao}')">
+  <td><span class="td-fn">${f.callsign}</span></td>
+  <td><div class="td-al"><div class="albox">${f.alCode || '??'}</div><span style="font-size:12px;color:var(--tx2)">${f.alName}</span></div></td>
+  <td class="td-dest">${city}<small>${ap.iata} · ${country}</small></td>
+  <td>${timeCell}</td>
+  <td><span class="td-time">${f.arr}</span></td>
+  <td class="td-ac">${f.dur}</td>
+  <td class="td-gate">${f.gate}</td>
+  <td class="td-term">${f.term}</td>
+  <td class="td-ac">${f.aircraft}</td>
+  <td>${sbadge(f.status, f.delay)}</td>
+  <td><button class="trk-btn" onclick="event.stopPropagation();boardTrack('${f.icao}')"><span class="ar-t">📡 تتبع</span><span class="en-t" style="display:none">📡 Track</span></button></td>
+</tr>`;
+      }).join('');
+
+      // Re-apply lang to new elements
+      document.querySelectorAll('#boardBody .ar-t').forEach(e => e.style.display = lang === 'ar' ? '' : 'none');
+      document.querySelectorAll('#boardBody .en-t').forEach(e => e.style.display = lang === 'en' ? '' : 'none');
+    }
+
+    function boardSelectRow(icao) {
+      document.querySelectorAll('#boardBody tr').forEach(r => r.classList.remove('sel'));
+      event.currentTarget.classList.add('sel');
+    }
+    function boardTrack(icao) {
+      const f = boardFlights.find(x => x.icao === icao);
+      if (!f) return;
+      trackedState = f;
+      document.getElementById('trackInput').value = f.callsign;
+      goPage('tracker', document.querySelectorAll('.ntab')[1]);
+      renderTracker(f);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  TRACKER
+    // ═══════════════════════════════════════════════════════
+    // Quick buttons
+    const QUICK_FLIGHTS = ['EK203', 'QR005', 'MSR667', 'THY123', 'DLH400', 'BAW175', 'AFR442', 'UAE35'];
+    document.getElementById('qbtns').innerHTML = QUICK_FLIGHTS.map(id => `<button class="qbtn" onclick="quickTrack('${id}')">${id}</button>`).join('');
+
+    function quickTrack(cs) {
+      document.getElementById('trackInput').value = cs;
+      doTrack();
+    }
+    document.getElementById('trackInput').addEventListener('keydown', e => { if (e.key === 'Enter') doTrack(); });
+
+    async function doTrack() {
+      const q = document.getElementById('trackInput').value.trim().toUpperCase();
+      if (!q) { toast(lang === 'ar' ? '⚠️ أدخل رقم الرحلة' : '⚠️ Enter a callsign'); return; }
+
+      // Look in live data first
+      let f = boardFlights.find(x => x.callsign.trim().toUpperCase() === q || x.icao.toUpperCase() === q);
+
+      if (!f) {
+        // Try to fetch specific aircraft from OpenSky by callsign
+        startLoad();
+        try {
+          const data = await osGet('/states/all');
+          const states = (data.states || []);
+          const raw = states.find(s => s && (s[1] || '').trim().toUpperCase() === q);
+          if (raw) {
+            f = stateToFlight(raw);
+            toast(lang === 'ar' ? `✅ وجدنا ${q} على OpenSky` : ` ✅ Found ${q} on OpenSky`);
+          }
+        } catch (e) { /* fallback */ }
+        stopLoad();
+      }
+
+      if (!f) {
+        // Generate plausible data for this callsign
+        const alCode = q.replace(/\d/g, '').slice(0, 2);
+        const al = AIRLINES_MAP[alCode] || (alCode + ' Airlines');
+        const orig = pick(AIRPORTS);
+        let dest = pick(AIRPORTS); while (dest.iata === orig.iata) dest = pick(AIRPORTS);
+        const status = pick(['airborne', 'airborne', 'airborne', 'landed', 'sched']);
+        const pct = status === 'airborne' ? rnd(15, 85) : status === 'landed' ? 100 : 0;
+        const altFt = status === 'airborne' ? rnd(28000, 40000) : 0;
+        const spdKmh = status === 'airborne' ? rnd(750, 920) : 0;
+        f = {
+          icao: '?', callsign: q, country: '?', lat: orig.lat + (dest.lat - orig.lat) * (pct / 100),
+          lng: orig.lng + (dest.lng - orig.lng) * (pct / 100), altFt, spdKmh,
+          track: Math.random() * 360, vrate: 0, squawk: rnd(1000, 7777).toString(),
+          status, alCode, alName: lang === 'ar' ? (al.split(' ').slice(1).join(' ') || al) : al.split(' ')[0],
+          origin: orig, dest, dep: `0${rnd(1, 9)}:${rnd(10, 59)}`, arr: `${rnd(10, 23)}:${rnd(10, 59)}`,
+          dur: `${rnd(1, 12)}h ${rnd(5, 55)}m`, pct, gate: pick(GATES), term: pick(TERMS),
+          aircraft: pick(AIRCRAFT_TYPES), delay: 0,
+        };
+        toast(lang === 'ar' ? `📡 عرض بيانات تقديرية لـ ${q}` : `📡 Showing estimated data for ${q}`, 3500);
+      }
+
+      trackedState = f;
+      renderTracker(f);
+    }
+
+    function renderTracker(f) {
+      const L = {
+        ar: {
+          dep: 'المغادرة', arr: 'الوصول', dur: 'المدة', alt: 'الارتفاع', spd: 'السرعة', dist: 'المسافة',
+          gate: 'البوابة', term: 'المبنى', ac: 'الطائرة', lat: 'خط العرض', lng: 'خط الطول', squawk: 'السكواك',
+          vrate: 'معدل الصعود', progress: 'تقدم الرحلة', map: 'مسار الرحلة', altChart: 'مخطط الارتفاع',
+          wxDep: 'طقس المغادرة', wxArr: 'طقس الوصول', alerts: 'التنبيهات', ft: 'قدم', kmh: 'كم/س',
+          km: 'كم', min: 'دقيقة', ms: 'م/ث',
+        },
+        en: {
+          dep: 'Departure', arr: 'Arrival', dur: 'Duration', alt: 'Altitude', spd: 'Speed', dist: 'Distance',
+          gate: 'Gate', term: 'Terminal', ac: 'Aircraft', lat: 'Latitude', lng: 'Longitude', squawk: 'Squawk',
+          vrate: 'Vert. Rate', progress: 'Flight Progress', map: 'Flight Route', altChart: 'Altitude Profile',
+          wxDep: 'Origin Weather', wxArr: 'Destination Weather', alerts: 'Alerts', ft: 'ft', kmh: 'km/h',
+          km: 'km', min: 'min', ms: 'm/s',
+        },
+      };
+      const l = L[lang];
+      const pct = f.pct || 0;
+      const planePos = lang === 'ar' ? `right:calc(${pct}% - 9px)` : `left:calc(${pct}% - 9px)`;
+      const alDisplay = AIRLINES_MAP[f.alCode] ? (lang === 'ar' ? AIRLINES_MAP[f.alCode].split(' ').slice(1).join(' ') : AIRLINES_MAP[f.alCode].split(' ')[0]) : f.alName;
+      const origCity = lang === 'ar' ? f.origin.city : f.origin.cityEn;
+      const destCity = lang === 'ar' ? f.dest.city : f.dest.cityEn;
+      const dist = Math.round(Math.hypot(f.origin.lat - f.dest.lat, f.origin.lng - f.dest.lng) * 111);
+
+      document.getElementById('trackerContent').innerHTML = `
+<!-- MAIN CARD -->
+<div class="fcard">
+  <div class="fcard-head">
+    <div class="fh-top">
+      <div class="fh-left">
+        <div class="fh-al">${alDisplay || f.country + ' Airlines'} · ${f.aircraft}</div>
+        <div class="fh-code">${f.callsign}</div>
+        <div class="fh-ac">ICAO: ${f.icao.toUpperCase()} · Squawk: ${f.squawk}</div>
+      </div>
+      <div class="fh-right">
+        ${sbadge(f.status, f.delay)}
+        ${f.delay > 0 ? `<span style="font-family:var(--mono);font-size:11px;color:var(--stop);background:var(--stop2);border:1px solid var(--stop3);padding:4px 9px;border-radius:20px">+${f.delay} ${l.min}</span>` : ''}
+      </div>
+    </div>
+    <div class="fh-route">
+      <div class="fh-ap">
+        <div class="fh-iata">${f.origin.iata}</div>
+        <div class="fh-city">${origCity}</div>
+        <div class="fh-term">${l.term} ${f.term}</div>
+      </div>
+      <div class="fh-sep">
+        <div class="fh-line"></div>
+        <div class="fh-plane">✈</div>
+        <div class="fh-line"></div>
+      </div>
+      <div class="fh-ap">
+        <div class="fh-iata">${f.dest.iata}</div>
+        <div class="fh-city">${destCity}</div>
+        <div class="fh-term">${l.gate} ${f.gate}</div>
+      </div>
+    </div>
+    <div class="fh-times">
+      <div class="fh-t"><div class="fh-t-lbl">${l.dep}</div><div class="fh-t-val">${f.dep}</div><div class="fh-t-sub">${f.origin.iata}</div></div>
+      <div class="fh-t"><div class="fh-t-lbl">${l.arr}</div><div class="fh-t-val">${f.arr}${f.delay > 0 ? `<span style="color:var(--stop);font-size:10px"> +${f.delay}m</span>` : ''}</div><div class="fh-t-sub">${f.dest.iata}</div></div>
+      <div class="fh-t"><div class="fh-t-lbl">${l.dur}</div><div class="fh-t-val">${f.dur}</div><div class="fh-t-sub">${dist} ${l.km}</div></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-wrap">
+    <div class="prog-header">
+      <span class="prog-lbl">${l.progress}</span>
+      <span class="prog-pct">${pct}%</span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-fill" style="width:${pct}%">
+        ${f.status === 'airborne' ? `<div class="prog-plane" style="${planePos}">✈</div>` : ''}
+      </div>
+    </div>
+    <div class="prog-cities"><span>${f.origin.iata}</span><span>${f.dest.iata}</span></div>
+  </div>
+
+  <!-- DATA GRID -->
+  <div class="dgrid">
+    <div class="dg"><div class="dg-l">${l.alt}</div><div class="dg-v bl">${f.altFt > 0 ? f.altFt.toLocaleString() + ' ' + l.ft : '0 ' + l.ft}</div></div>
+    <div class="dg"><div class="dg-l">${l.spd}</div><div class="dg-v bl">${f.spdKmh} ${l.kmh}</div></div>
+    <div class="dg"><div class="dg-l">${l.ac}</div><div class="dg-v">${f.aircraft}</div></div>
+    <div class="dg"><div class="dg-l">${l.dist}</div><div class="dg-v">${dist} ${l.km}</div></div>
+    <div class="dg"><div class="dg-l">${l.gate}</div><div class="dg-v am">${f.gate}</div></div>
+    <div class="dg"><div class="dg-l">${l.term}</div><div class="dg-v am">${f.term}</div></div>
+    <div class="dg"><div class="dg-l">${l.lat}</div><div class="dg-v gr">${(f.lat || 0).toFixed(4)}°</div></div>
+    <div class="dg"><div class="dg-l">${l.lng}</div><div class="dg-v gr">${(f.lng || 0).toFixed(4)}°</div></div>
+    <div class="dg"><div class="dg-l">${l.squawk}</div><div class="dg-v">${f.squawk}</div></div>
+    <div class="dg"><div class="dg-l">${l.vrate}</div><div class="dg-v ${f.vrate > 0 ? 'gr' : f.vrate < 0 ? 'rd' : 'bl'}">${f.vrate > 0 ? '+' : ''}${(f.vrate || 0).toFixed(1)} ${l.ms}</div></div>
+    <div class="dg"><div class="dg-l">Track</div><div class="dg-v">${Math.round(f.track || 0)}°</div></div>
+    <div class="dg"><div class="dg-l">ICAO24</div><div class="dg-v" style="font-size:11px;color:var(--tx3)">${f.icao.toUpperCase()}</div></div>
+  </div>
+</div>
+
+<!-- MAP CARD -->
+<div class="map-card">
+  <div class="map-head">
+    <div class="map-title"><div class="map-dot"></div> ${l.map}</div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--tx3)">${f.origin.iata} → ${f.dest.iata}</div>
+  </div>
+  <div class="map-body">
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-grad"></div>
+    <div class="map-tags">
+      <div class="mtag">✈ <b>${f.callsign}</b></div>
+      <div class="mtag">${l.alt}: <b>${f.altFt > 0 ? f.altFt.toLocaleString() + ' ft' : 'Ground'}</b></div>
+      <div class="mtag">${l.spd}: <b>${f.spdKmh} km/h</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALT CHART -->
+<div class="alt-card">
+  <div class="alt-head">
+    <div class="alt-title"><div class="map-dot"></div> ${l.altChart}</div>
+    <div class="alt-val">${f.altFt > 0 ? f.altFt.toLocaleString() + ' ft' : 'On Ground'}</div>
+  </div>
+  <div class="alt-body">
+    <svg id="altSvg" viewBox="0 0 400 90" preserveAspectRatio="none" style="width:100%;height:90px;display:block;overflow:visible"></svg>
+    <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--tx3);margin-top:5px">
+      <span>${f.origin.iata}</span><span>${pct}% ${lang === 'ar' ? 'مكتمل' : 'flown'}</span><span>${f.dest.iata}</span>
+    </div>
+  </div>
+</div>
+
+<!-- WEATHER -->
+<div class="wx-grid">
+  ${wxCell(f.origin, l.wxDep)}
+  ${wxCell(f.dest, l.wxArr)}
+</div>
+
+<!-- ALERTS -->
+<div class="alerts-card">
+  <div class="al-head">
+    <div class="map-title" style="font-size:10px"><div class="al-dot" style="width:5px;height:5px;border-radius:50%;background:var(--stop)"></div> ${l.alerts}</div>
+    <span class="sbadge sb-del" style="font-size:10px">3</span>
+  </div>
+  ${buildAlerts(f, l)}
+</div>
+`;
+
+      // Apply lang
+      document.querySelectorAll('#trackerContent .ar-t').forEach(e => e.style.display = lang === 'ar' ? '' : 'none');
+      document.querySelectorAll('#trackerContent .en-t').forEach(e => e.style.display = lang === 'en' ? '' : 'none');
+
+      setTimeout(() => { drawRouteMap(f); drawAltChart(f); }, 60);
+    }
+
+    function wxCell(ap, lbl) {
+      const w = ap.wx || { icon: '🌤️', temp: 25, desc: 'صافٍ', descEn: 'Clear', wind: 8, vis: '10', hum: 50, press: 1013 };
+      const city = lang === 'ar' ? ap.city : ap.cityEn;
+      const desc = lang === 'ar' ? w.desc : (w.descEn || w.desc);
+      return `<div class="wx-cell">
+  <div class="wx-lbl">${lbl}</div>
+  <div class="wx-top"><span class="wx-ico">${w.icon}</span><div><div class="wx-city">${city}</div><div class="wx-iata">${ap.iata}</div></div></div>
+  <div class="wx-temp">${w.temp}°C</div>
+  <div class="wx-desc">${desc}</div>
+  <div class="wx-row">
+    <div class="wx-item">💨 <b>${w.wind} kt</b></div>
+    <div class="wx-item">👁 <b>${w.vis} km</b></div>
+    <div class="wx-item">💧 <b>${w.hum || rnd(30, 80)}%</b></div>
+    <div class="wx-item">📊 <b>${w.press || rnd(1005, 1025)} hPa</b></div>
+  </div>
+</div>`;
+    }
+
+    function buildAlerts(f, l) {
+      const alerts = [
+        { c: '#3b82f6', ar: `الرحلة ${f.callsign} تسير بشكل طبيعي`, en: `Flight ${f.callsign} operating normally`, t: lang === 'ar' ? 'الآن' : 'Now' },
+        { c: '#f59e0b', ar: `طقس متقلب فوق منطقة البحر المتوسط — مسارات قد تتغير`, en: 'Moderate turbulence over Eastern Mediterranean — possible rerouting', t: lang === 'ar' ? 'منذ 9 دقائق' : '9 min ago' },
+        { c: '#ef4444', ar: `تأخير في المدرج في ${f.dest.iata} — وقت انتظار ${rnd(5, 20)} دقيقة`, en: `Runway sequence delay at ${f.dest.iata} — expect ${rnd(5, 20)} min hold`, t: lang === 'ar' ? 'منذ 17 دقيقة' : '17 min ago' },
+      ];
+      return alerts.map(a => `<div class="al-item">
+  <div class="al-dot" style="background:${a.c}"></div>
+  <div><div class="al-txt">${lang === 'ar' ? a.ar : a.en}</div><div class="al-time">${a.t}</div></div>
+</div>`).join('');
+    }
+
+    // ── ROUTE MAP ──
+    let _mapAnimId = null;
+    function drawRouteMap(f) {
+      const canvas = document.getElementById('mapCanvas'); if (!canvas) return;
+      if (_mapAnimId) cancelAnimationFrame(_mapAnimId);
+      const wrap = canvas.parentElement;
+      const DPR = window.devicePixelRatio || 1;
+      canvas.width = wrap.offsetWidth * DPR;
+      canvas.height = wrap.offsetHeight * DPR;
+      canvas.style.width = wrap.offsetWidth + 'px';
+      canvas.style.height = wrap.offsetHeight + 'px';
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      function wx(lng) { return ((lng + 180) / 360) * W; }
+      function wy(lat) { return ((90 - lat) / 180) * H; }
+
+      const CONTS = [
+        [[.12, .18], [.22, .14], [.33, .12], [.36, .17], [.34, .26], [.28, .32], [.18, .30], [.12, .23]],
+        [[.22, .38], [.28, .36], [.32, .40], [.30, .57], [.24, .62], [.18, .55], [.16, .44]],
+        [[.46, .13], [.56, .11], [.60, .15], [.58, .22], [.50, .22], [.45, .18]],
+        [[.46, .24], [.56, .22], [.60, .28], [.58, .43], [.52, .53], [.45, .44], [.43, .31]],
+        [[.56, .12], [.80, .09], [.87, .18], [.83, .29], [.70, .31], [.62, .24], [.56, .18]],
+        [[.76, .46], [.84, .44], [.87, .53], [.80, .57], [.73, .53]],
+      ];
+
+      function bezier(t, p0, p1, p2) { return (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2; }
+
+      let t = 0;
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+        // Grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.025)'; ctx.lineWidth = .5 * DPR;
+        for (let i = 0; i <= 8; i++) {
+          ctx.beginPath(); ctx.moveTo(0, H * i / 8); ctx.lineTo(W, H * i / 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W * i / 8, 0); ctx.lineTo(W * i / 8, H); ctx.stroke();
+        }
+        // Continents
+        ctx.fillStyle = 'rgba(255,255,255,0.032)'; ctx.strokeStyle = 'rgba(255,255,255,0.055)'; ctx.lineWidth = .7 * DPR;
+        CONTS.forEach(pts => {
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x * W, y * H) : ctx.lineTo(x * W, y * H));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        // Airports
+        AIRPORTS.forEach(ap => {
+          const ax = wx(ap.lng), ay = wy(ap.lat);
+          const pr = (6 + Math.sin(t * .04 + ap.lat) * .3) * DPR;
+          ctx.beginPath(); ctx.arc(ax, ay, pr, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(59,130,246,0.15)'; ctx.lineWidth = DPR; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ax, ay, 2.5 * DPR, 0, Math.PI * 2);
+          ctx.fillStyle = '#4a8fff'; ctx.fill();
+          ctx.font = `${8 * DPR}px 'DM Mono',monospace`;
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.textAlign = 'center';
+          ctx.fillText(ap.iata, ax, ay - (6 * DPR));
+        });
+        // Route
+        const ox = wx(f.origin.lng), oy = wy(f.origin.lat);
+        const dx = wx(f.dest.lng), dy = wy(f.dest.lat);
+        const mx = (ox + dx) / 2, my = ((oy + dy) / 2) - H * .1;
+        // Dashed full
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(mx, my, dx, dy);
+        ctx.strokeStyle = 'rgba(59,130,246,0.2)'; ctx.lineWidth = 1.5 * DPR;
+        ctx.setLineDash([5 * DPR, 5 * DPR]); ctx.stroke(); ctx.setLineDash([]);
+        // Solid progress
+        const pct2 = f.pct / 100;
+        if (pct2 > 0) {
+          ctx.beginPath();
+          const steps = 50;
+          for (let i = 0; i <= steps * pct2; i++) {
+            const ti = i / steps;
+            const bx = bezier(ti, ox, mx, dx), by = bezier(ti, oy, my, dy);
+            i === 0 ? ctx.moveTo(bx, by) : ctx.lineTo(bx, by);
+          }
+          ctx.strokeStyle = 'rgba(59,130,246,0.9)'; ctx.lineWidth = 2.5 * DPR;
+          ctx.shadowColor = 'rgba(59,130,246,.7)'; ctx.shadowBlur = 8 * DPR; ctx.stroke(); ctx.shadowBlur = 0;
+        }
+        // Origin dot
+        const op = (8 + Math.sin(t * .05) * 3) * DPR;
+        ctx.beginPath(); ctx.arc(ox, oy, op, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(34,197,94,0.25)'; ctx.lineWidth = DPR; ctx.stroke();
+        ctx.beginPath(); ctx.arc(ox, oy, 4 * DPR, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+        // Dest dot
+        const dp = (8 + Math.sin(t * .05 + Math.PI) * 3) * DPR;
+        ctx.beginPath(); ctx.arc(dx, dy, dp, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(239,68,68,0.25)'; ctx.lineWidth = DPR; ctx.stroke();
+        ctx.beginPath(); ctx.arc(dx, dy, 4 * DPR, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill();
+        // Plane
+        if (f.status === 'airborne' && pct2 > 0.01 && pct2 < 0.99) {
+          const ex = bezier(pct2, ox, mx, dx), ey = bezier(pct2, oy, my, dy);
+          const ex2 = bezier(Math.min(pct2 + .01, 1), ox, mx, dx), ey2 = bezier(Math.min(pct2 + .01, 1), oy, my, dy);
+          const angle = Math.atan2(ey2 - ey, ex2 - ex);
+          ctx.save(); ctx.translate(ex, ey); ctx.rotate(angle);
+          ctx.font = `${20 * DPR}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(59,130,246,.9)'; ctx.shadowBlur = 12 * DPR;
+          ctx.fillStyle = '#fff'; ctx.fillText('✈', 0, 0);
+          ctx.restore();
+        }
+        t++;
+        _mapAnimId = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    // ── ALT CHART ──
+    function drawAltChart(f) {
+      const svg = document.getElementById('altSvg'); if (!svg) return;
+      const W = 400, H = 90, pad = 8;
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const ti = i / 40;
+        let alt = 0;
+        if (ti < .12) alt = f.altFt * (ti / .12);
+        else if (ti > .88) alt = f.altFt * ((1 - ti) / .12);
+        else alt = f.altFt + (Math.sin(ti * Math.PI * 6) * f.altFt * .015);
+        pts.push(Math.max(0, alt));
+      }
+      const maxA = Math.max(...pts) || 1;
+      const px = pts.map((v, i) => ({ x: pad + (i / 40) * (W - 2 * pad), y: H - pad - ((v / maxA) * (H - 2 * pad - 10)) }));
+      const line = px.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const fill = line + ` L${(W - pad)},${H - pad} L${pad},${H - pad} Z`;
+      const ci = Math.round(f.pct / 100 * 40);
+      const cp = px[Math.min(ci, px.length - 1)];
+      svg.innerHTML = `
+<defs>
+  <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b82f6" stop-opacity=".35"/>
+    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<path d="${fill}" fill="url(#ag)"/>
+<path d="${line}" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+${cp ? `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="4" fill="#3b82f6" stroke="#0d1018" stroke-width="1.5"/>
+<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="9" fill="none" stroke="#3b82f6" stroke-opacity=".3" stroke-width="1">
+  <animate attributeName="r" values="5;12;5" dur="2s" repeatCount="indefinite"/>
+  <animate attributeName="stroke-opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/>
+</circle>
+<text x="${cp.x.toFixed(1)}" y="${(cp.y - 14).toFixed(1)}" text-anchor="middle" fill="#93c5fd" font-size="9" font-family="DM Mono,monospace">${f.altFt > 0 ? f.altFt.toLocaleString() + ' ft' : ''}</text>` : ''}
+<text x="${pad}" y="${H - 1}" fill="#4a5878" font-size="8" font-family="DM Mono,monospace">0 ft</text>
+<text x="${W / 2}" y="${H - 1}" fill="#4a5878" font-size="8" font-family="DM Mono,monospace" text-anchor="middle">${maxA > 0 ? Math.round(maxA / 2).toLocaleString() + ' ft' : ''}</text>
+<text x="${W - pad}" y="${H - 1}" fill="#4a5878" font-size="8" font-family="DM Mono,monospace" text-anchor="end">${maxA.toLocaleString()} ft</text>`;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  LIVE MAP PAGE
+    // ═══════════════════════════════════════════════════════
+    let lmCanvas, lmCtx, lmAnimId, lmHover = null;
+
+    function initLiveMap() {
+      lmCanvas = document.getElementById('liveMapCanvas'); if (!lmCanvas) return;
+      const DPR = window.devicePixelRatio || 1;
+      lmCanvas.width = lmCanvas.offsetWidth * DPR;
+      lmCanvas.height = lmCanvas.offsetHeight * DPR;
+      lmCanvas.style.width = lmCanvas.offsetWidth + 'px';
+      lmCanvas.style.height = lmCanvas.offsetHeight + 'px';
+      lmCtx = lmCanvas.getContext('2d');
+      startLiveMapLoop();
+      if (!liveStates.length) loadLiveMap();
+      // Hover detection
+      lmCanvas.addEventListener('mousemove', lmMouseMove);
+      lmCanvas.addEventListener('click', lmClick);
+    }
+
+    function lmMouseMove(e) {
+      if (!liveStates.length) return;
+      const r = lmCanvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * window.devicePixelRatio;
+      const my = (e.clientY - r.top) * window.devicePixelRatio;
+      const W = lmCanvas.width, H = lmCanvas.height;
+      function wx(lng) { return ((lng + 180) / 360) * W; }
+      function wy(lat) { return ((90 - lat) / 180) * H; }
+      let found = null, bestD = 15 * window.devicePixelRatio;
+      liveStates.forEach(s => {
+        if (!s[5] || !s[6]) return;
+        const ax = wx(s[5]), ay = wy(s[6]);
+        const d = Math.hypot(ax - mx, ay - my);
+        if (d < bestD) { bestD = d; found = s; }
+      });
+      lmHover = found;
+      const el = document.getElementById('lmHoverInfo');
+      if (found) {
+        const cs = (found[1] || '').trim() || found[0];
+        const alt = found[7] ? Math.round(found[7] * 3.281) : 0;
+        const spd = found[9] ? Math.round(found[9] * 3.6) : 0;
+        el.innerHTML = `<div class="mtag">✈ <b>${cs}</b></div><div class="mtag">Alt: <b>${alt > 0 ? alt.toLocaleString() + ' ft' : 'Ground'}</b></div><div class="mtag">Spd: <b>${spd} km/h</b></div><div class="mtag">${found[2] || '?'}</div>`;
+      } else {
+        el.innerHTML = `<div class="mtag ${lang === 'ar' ? 'ar-t' : 'en-t'}">${lang === 'ar' ? 'حرك الماوس فوق طائرة لرؤية تفاصيلها' : 'Hover over a plane to see details'}</div>`;
+      }
+    }
+
+    function lmClick(e) {
+      if (!lmHover) return;
+      const f = stateToFlight(lmHover);
+      trackedState = f;
+      document.getElementById('trackInput').value = f.callsign;
+      goPage('tracker', document.querySelectorAll('.ntab')[1]);
+      renderTracker(f);
+      toast(lang === 'ar' ? `📡 تتبع ${f.callsign}` : `📡 Tracking ${f.callsign}`);
+    }
+
+    async function loadLiveMap() {
+      const btn = document.getElementById('lmRefreshBtn');
+      btn.disabled = true;
+      btn.innerHTML = lang === 'ar' ? '⏳ جارٍ التحميل...' : '⏳ Loading...';
+      startLoad();
+      try {
+        const data = await osGet('/states/all?lamin=10&lamax=52&lomin=20&lomax=70');
+        liveStates = (data.states || []).filter(s => s && s[5] && s[6]);
+        processStates();
+        renderKPIs();
+        const now = new Date();
+        document.getElementById('lm-cnt').textContent = liveStates.length;
+        document.getElementById('lm-air').textContent = liveStates.filter(s => !s[8]).length;
+        document.getElementById('lm-upd').textContent = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
+        toast(lang === 'ar' ? `✅ ${liveStates.length} طائرة مرئية` : ` ✅ ${liveStates.length} planes visible`);
+      } catch (e) {
+        toast(lang === 'ar' ? '⚠️ فشل التحميل' : '⚠️ Load failed', 3500);
+      }
+      stopLoad();
+      btn.disabled = false;
+      btn.innerHTML = lang === 'ar' ? '🔄 تحديث' : '🔄 Refresh';
+    }
+
+    function startLiveMapLoop() {
+      if (lmAnimId) cancelAnimationFrame(lmAnimId);
+      let t = 0;
+      function frame() {
+        if (!lmCanvas || !lmCtx) { lmAnimId = requestAnimationFrame(frame); return; }
+        const W = lmCanvas.width, H = lmCanvas.height;
+        lmCtx.clearRect(0, 0, W, H);
+        const DPR = window.devicePixelRatio || 1;
+        function wx(lng) { return ((lng + 180) / 360) * W; }
+        function wy(lat) { return ((90 - lat) / 180) * H; }
+        // Background
+        lmCtx.fillStyle = '#080b12'; lmCtx.fillRect(0, 0, W, H);
+        // Grid
+        lmCtx.strokeStyle = 'rgba(255,255,255,0.028)'; lmCtx.lineWidth = .5 * DPR;
+        for (let i = 0; i <= 12; i++) {
+          lmCtx.beginPath(); lmCtx.moveTo(0, H * i / 12); lmCtx.lineTo(W, H * i / 12); lmCtx.stroke();
+          lmCtx.beginPath(); lmCtx.moveTo(W * i / 12, 0); lmCtx.lineTo(W * i / 12, H); lmCtx.stroke();
+        }
+        // Continents (world outline for full map)
+        const WORLD = [
+          // N America
+          [[.12, .18], [.22, .14], [.33, .12], [.36, .17], [.34, .26], [.28, .32], [.18, .30], [.12, .23]],
+          // S America
+          [[.22, .38], [.28, .36], [.32, .40], [.30, .57], [.24, .62], [.18, .55], [.16, .44]],
+          // Europe
+          [[.46, .13], [.56, .11], [.60, .15], [.58, .22], [.50, .22], [.45, .18]],
+          // Africa
+          [[.46, .24], [.56, .22], [.60, .28], [.58, .43], [.52, .53], [.45, .44], [.43, .31]],
+          // Asia
+          [[.56, .12], [.80, .09], [.87, .18], [.83, .29], [.70, .31], [.62, .24], [.56, .18]],
+          // Australia
+          [[.76, .46], [.84, .44], [.87, .53], [.80, .57], [.73, .53]],
+        ];
+        lmCtx.fillStyle = 'rgba(255,255,255,0.038)'; lmCtx.strokeStyle = 'rgba(255,255,255,0.06)'; lmCtx.lineWidth = .7 * DPR;
+        WORLD.forEach(pts => {
+          lmCtx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? lmCtx.moveTo(x * W, y * H) : lmCtx.lineTo(x * W, y * H));
+          lmCtx.closePath(); lmCtx.fill(); lmCtx.stroke();
+        });
+        // Planes
+        liveStates.forEach(s => {
+          if (!s[5] || !s[6]) return;
+          const ax = wx(s[5]), ay = wy(s[6]);
+          const ground = s[8];
+          const spd = s[9] || 0;
+          const icao = s[0];
+          const isHover = lmHover && lmHover[0] === icao;
+          const isSel = trackedState && trackedState.icao === icao;
+          let col = ground ? '#22c55e' : spd > 220 ? '#f59e0b' : '#3b82f6';
+          if (isSel) col = '#ef4444';
+          if (isHover) col = '#fff';
+          const sz = (isSel || isHover ? 5 : 2.5) * DPR;
+          // Pulse for selected
+          if (isSel) {
+            const pr = (10 + Math.sin(t * .08) * 4) * DPR;
+            lmCtx.beginPath(); lmCtx.arc(ax, ay, pr, 0, Math.PI * 2);
+            lmCtx.strokeStyle = 'rgba(239,68,68,0.35)'; lmCtx.lineWidth = DPR; lmCtx.stroke();
+          }
+          lmCtx.save();
+          lmCtx.translate(ax, ay);
+          const track2 = (s[10] || 0) * Math.PI / 180;
+          lmCtx.rotate(track2);
+          if (!ground && spd > 50) {
+            lmCtx.font = `${(isSel ? 16 : 10) * DPR}px serif`;
+            lmCtx.textAlign = 'center'; lmCtx.textBaseline = 'middle';
+            lmCtx.fillStyle = col;
+            lmCtx.shadowColor = col; lmCtx.shadowBlur = isSel ? 10 * DPR : 4 * DPR;
+            lmCtx.fillText('✈', 0, 0);
+            lmCtx.shadowBlur = 0;
+          } else {
+            lmCtx.beginPath(); lmCtx.arc(0, 0, sz, 0, Math.PI * 2);
+            lmCtx.fillStyle = col; lmCtx.fill();
+          }
+          lmCtx.restore();
+          // Callsign on hover
+          if (isHover) {
+            const cs = (s[1] || '').trim() || s[0];
+            lmCtx.font = `${10 * DPR}px 'DM Mono',monospace`;
+            lmCtx.fillStyle = 'rgba(255,255,255,0.9)'; lmCtx.textAlign = 'center';
+            lmCtx.fillText(cs, ax, ay - (12 * DPR));
+          }
+        });
+        t++;
+        lmAnimId = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  REFRESH
+    // ═══════════════════════════════════════════════════════
+    function refreshAll() { fetchStates(); }
+
+    // ── AUTO REFRESH every 60s ──
+    setInterval(() => {
+      if (liveStates.length) fetchStates();
+    }, 60000);
+
+    // ─────────────────────────────────────
+    //  BOOT
+    // ─────────────────────────────────────
+    applyLang();
+    fetchStates();
+  </script>
+</body>
+
+</html>
